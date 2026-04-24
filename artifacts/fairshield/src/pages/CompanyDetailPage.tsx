@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { Link, useParams, useLocation } from "wouter";
+import html2pdf from "html2pdf.js";
 import { TopNav } from "@/components/TopNav";
 import { MetricCard } from "@/components/MetricCard";
 import { RiskBadge } from "@/components/RiskBadge";
@@ -105,6 +106,27 @@ export default function CompanyDetailPage() {
   const [, navigate] = useLocation();
   const ticker = params.ticker?.toUpperCase() || "BMTM";
   const company = COMPANIES[ticker];
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [exporting, setExporting] = useState(false);
+
+  async function handleExportPDF() {
+    if (!contentRef.current || exporting) return;
+    setExporting(true);
+    try {
+      await html2pdf()
+        .set({
+          margin: 20,
+          filename: `FairShield_${ticker}_Report.pdf`,
+          image: { type: "jpeg", quality: 2 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: "mm", format: "letter", orientation: "portrait" },
+        })
+        .from(contentRef.current)
+        .save();
+    } finally {
+      setExporting(false);
+    }
+  }
 
   if (!company) {
     return (
@@ -220,6 +242,9 @@ export default function CompanyDetailPage() {
                 ← Back to portfolio
               </Link>
             </div>
+
+            {/* PDF-captured content */}
+            <div ref={contentRef}>
 
             {/* Company header */}
             <div
@@ -539,10 +564,21 @@ export default function CompanyDetailPage() {
             {/* Row 5 — Peer comparison */}
             <PeerComparisonCard company={company} />
 
+            </div>{/* end PDF-captured content */}
+
             {/* Action buttons */}
             <div className="flex items-center gap-2 mb-8">
-              <button className="bg-[#2563eb] text-white text-[13px] font-medium px-5 py-[10px] rounded-[6px] hover:bg-[#1d4ed8] transition-colors">
-                Export PDF report
+              <button
+                onClick={handleExportPDF}
+                disabled={exporting}
+                className="text-[13px] font-medium px-5 py-[10px] rounded-[6px] transition-colors"
+                style={{
+                  backgroundColor: exporting ? "#9ca3af" : "#2563eb",
+                  color: "white",
+                  cursor: exporting ? "not-allowed" : "pointer",
+                }}
+              >
+                {exporting ? "Generating…" : "Export PDF report"}
               </button>
               <button className="border border-[#d0cdc7] text-[#6b6b6b] bg-transparent text-[13px] font-medium px-5 py-[10px] rounded-[6px] hover:bg-white transition-colors">
                 Add to watchlist

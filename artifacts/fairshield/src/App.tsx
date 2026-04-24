@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import PortfolioPage from "@/pages/PortfolioPage";
 import CompanyDetailPage from "@/pages/CompanyDetailPage";
+import UploadPage from "@/pages/UploadPage";
 
 const queryClient = new QueryClient();
 
@@ -13,6 +14,7 @@ function Router() {
     <Switch>
       <Route path="/" component={PortfolioPage} />
       <Route path="/company/:ticker" component={CompanyDetailPage} />
+      <Route path="/upload" component={UploadPage} />
       <Route component={NotFound} />
     </Switch>
   );

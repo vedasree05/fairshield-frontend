@@ -1,0 +1,71 @@
+# FairShield — Export PDF + Upload Report prompt
+
+Paste this into Replit:
+
+---
+
+Two things to build:
+
+## 1. Make the "Export PDF report" button functional
+
+Install the html2pdf.js library (add it via CDN script tag: https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js or install via npm).
+
+When the "Export PDF report" button on the company detail page is clicked:
+
+1. Change the button text to "Generating..." and disable it (gray it out, no double-clicks)
+2. Capture the main content area of the company detail page — everything from the company header (name, ticker, risk badge) down through the MD&A analysis section. Do NOT include the top nav bar, sidebar, or the action buttons row in the PDF.
+3. Generate a PDF with these settings:
+   - Filename: "FairShield_[TICKER]_Report.pdf" (e.g. "FairShield_BMTM_Report.pdf")
+   - Page size: letter, portrait orientation
+   - Margins: 20mm on all sides
+   - Scale: fit content to page width
+   - Image quality: 2 (for crisp rendering)
+4. Download the PDF automatically
+5. After download completes, change the button text back to "Export PDF report" and re-enable it
+
+If html2pdf has issues capturing styled divs (sometimes bar charts or colored backgrounds don't render), that's fine — the PDF doesn't need to be pixel-perfect. What matters for the demo is that clicking the button actually produces and downloads a real PDF file.
+
+## 2. Build the Upload Report page
+
+Create a new page at route "/upload" that is linked from the "Upload Report" nav link. This page should match the EXACT same design system as the rest of the app — warm off-white page background, white cards, same typography, same colors. NOT dark themed.
+
+**Page layout:**
+
+**Header area** (no card, just text on the page background):
+- Title: "Upload 10-K filing" (22px, 600 weight, #1a1a1a)
+- Subtitle below: "Upload a 10-K balance sheet CSV. The analysis will run automatically and add the company to your dashboard." (14px, #9a9a9a, max-width 600px)
+
+**Required columns info card** (white card, same card style as rest of app):
+- Header: "Required CSV columns" (14px, 600 weight, #1a1a1a)
+- Below, a list of column names displayed as small pills/tags in a wrapping flex row. Each pill: #f5f5f0 background, 1px solid #e8e5e0 border, 4px border-radius, 4px 10px padding, 12px font, #6b6b6b text. The column names are:
+  Ticker, Date, Total Assets, Total Liabilities Net Minority Interest, Common Stock Equity, Total Debt, Current Assets, Current Liabilities, Cash Cash Equivalents And Short Term Investments, Retained Earnings, Net PPE
+
+**Drop zone** (centered on the page, inside a white card):
+- Dashed border area: 1px dashed #d0cdc7 border, 12px border-radius, 160px tall, centered content
+- Inside the dashed area, vertically centered:
+  - A simple upload icon (use a basic SVG arrow-up icon, 32px, #9a9a9a color — do NOT use an emoji or image)
+  - Text: "Drag & drop your 10-K CSV here" (15px, 500 weight, #6b6b6b)
+  - Below: "CSV only — max 50MB" (12px, #9a9a9a)
+- The dashed area should have a hover state: when dragging a file over it, the border color changes to blue (#2563eb), the background tints to very light blue (#f8faff), and the border style changes from dashed to solid.
+
+**Browse button** below the drop zone (not inside it):
+- Full width of the card (or close to it), centered
+- Style: blue background (#2563eb), white text, 6px border-radius, 13px font, 500 weight, 44px height
+- Text: "Or browse files"
+- Clicking this opens a file picker dialog (accept=".csv")
+
+**After a file is selected** (either by drop or browse):
+- Show a simple confirmation state inside the drop zone: replace the upload icon and text with:
+  - A checkmark icon (green #16a34a)
+  - The filename in 14px, 500 weight, #1a1a1a (e.g. "BMTM_10K_2025.csv")
+  - File size in 12px, #9a9a9a (e.g. "2.4 MB")
+  - A small "Remove" text link in red (#dc2626, 12px) to clear the selection and go back to the empty state
+- Below the drop zone, show a new button: "Run analysis" (same blue button style)
+- When "Run analysis" is clicked, show a loading state:
+  - Button text changes to "Analyzing..." with a simple spinning indicator
+  - After 3 seconds (simulated delay), navigate to "/company/BMTM" (hardcoded for the demo — regardless of what file was uploaded, it routes to BMTM's detail page)
+  - This simulates the full workflow for the demo without needing a real backend
+
+**Overall page feel:** Clean, centered, lots of whitespace. The upload area should be max-width 640px and centered on the page horizontally. Everything above should feel simple and unintimidating — one clear action for the user to take.
+
+---
