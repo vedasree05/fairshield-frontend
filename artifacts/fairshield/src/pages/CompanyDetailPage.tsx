@@ -418,11 +418,9 @@ export default function CompanyDetailPage() {
                 </div>
               </div>
 
-              {/* Peer comparison card */}
-              <PeerComparisonCard company={company} />
             </div>
 
-            {/* Row 5 — MD&A Analysis */}
+            {/* Row 4 — MD&A Analysis */}
             <div className="bg-white rounded-[12px] shadow-[0_1px_3px_rgba(0,0,0,0.08)] border border-[#e8e5e0] mb-6">
               <div className="p-6 border-b border-[#f0eeea]">
                 <h2 className="text-[14px] font-semibold text-[#1a1a1a]">
@@ -537,6 +535,9 @@ export default function CompanyDetailPage() {
                 </div>
               </div>
             </div>
+
+            {/* Row 5 — Peer comparison */}
+            <PeerComparisonCard company={company} />
 
             {/* Action buttons */}
             <div className="flex items-center gap-2 mb-8">
