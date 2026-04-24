@@ -1,0 +1,289 @@
+# FairShield — Replit build prompts (Rocket Money aesthetic)
+
+Use these prompts in order. After each generation, review and iterate before moving to the next screen. All three screens should live in the same project as separate pages/routes.
+
+---
+
+## Prompt 1: Project scaffold + Portfolio overview page
+
+---
+
+Build a multi-page React web app called "FairShield" — an AI-powered corporate bankruptcy risk platform designed for bank credit analysts. This is a professional financial tool.
+
+**DESIGN REFERENCE — match the visual style of Rocket Money's web dashboard:**
+- Light theme ONLY. No dark mode whatsoever.
+- Page background: warm off-white/light gray (#f5f5f0 or similar warm gray — NOT cool blue-gray).
+- Cards: pure white (#ffffff) backgrounds with very subtle soft shadows (box-shadow: 0 1px 3px rgba(0,0,0,0.08)) and 1px solid border in a very light warm gray (#e8e5e0 or similar). Border-radius: 12px on cards.
+- Typography: Inter font (import from Google Fonts). Use warm dark gray (#1a1a1a) for primary text, medium gray (#6b6b6b) for secondary text, light gray (#9a9a9a) for tertiary/timestamps.
+- Font sizes: 13px body/table text, 11-12px for labels and badges, 20-22px for large metric numbers, 15-16px for card headers. Font weights: 400 regular, 500 medium, 600 semibold. Nothing above 600.
+- Spacing: generous whitespace everywhere. 16px padding inside cards minimum, 24px for larger cards. 12-16px gaps between list items. 16-20px gaps between cards.
+- NO gradients, glassmorphism, blur effects, neon colors, dark backgrounds, or decorative elements.
+- NO border-radius above 12px on anything. Buttons and badges: 6px radius. Input fields: 8px radius.
+- Buttons: clean outlined style with 1px border, no fill (transparent background, gray border, gray text). Primary action buttons: subtle solid fill (#2563eb blue background, white text). Buttons should be understated, not flashy.
+
+**Color system — semantic colors only:**
+- Safe/positive: muted green (#16a34a text, #f0fdf4 background for badges)
+- Watch/caution: warm amber (#d97706 text, #fffbeb background)
+- Distressed: red (#dc2626 text, #fef2f2 background)
+- Critical: dark red (#991b1b text, #fef2f2 background, or slightly darker #fee2e2)
+- Info/interactive: blue (#2563eb text, #eff6ff background)
+- All other UI: warm grays only. No blue-grays, no cool tones.
+
+**Greeting and top area:**
+At the top of the main content area (not in the nav), display a greeting: "Good morning" in large text (20-22px, semibold). This mirrors Rocket Money's personal greeting style and makes the tool feel human.
+
+**Navigation:**
+Top nav bar — white background, subtle bottom border (1px #e8e5e0). Left side: "FairShield" in plain text (16px, semibold, #1a1a1a). Right side: text links — "Portfolio" (active, blue text or underlined), "Upload Report", "Export". Clean and minimal. No icons in the nav.
+
+**Layout — Portfolio Overview:**
+
+Left sidebar (approx 240px wide, fixed, white background, right border 1px #e8e5e0):
+
+1. Search input — label "Search company" in small caps/uppercase (11px, letter-spacing 0.5px, #9a9a9a). Input field below with placeholder "Ticker or name..." — white background, 1px border, 8px radius. Clean and simple like Rocket Money's input fields.
+
+2. Section labeled "WATCHLIST" (same small label style). A vertical list of companies. Each item is a row with:
+   - Left side: Ticker in semibold (#1a1a1a), company name below in regular weight (#6b6b6b, 12px)
+   - Right side: small risk tier badge
+   - Subtle bottom border between items (1px #f0eeea)
+   - Subtle hover state (background shifts to #fafaf7 or similar)
+   
+   Data:
+   - BMTM — Bit Brother Limited — 86% — Critical badge
+   - ACME — Acme Holdings — 68% — Distressed badge
+   - OIBRQ — Oi S.A. — 32% — Watch badge
+   - RHNO — Rhino Innovations — 5% — Safe badge
+   - ZETA — Zeta Corp — 8% — Safe badge
+
+3. Section labeled "BULK UPLOAD" — a dashed-border area (1px dashed #d0cdc7) with centered text "Drop CSV of tickers" in small gray text. Rounded corners, subtle background (#fafaf7).
+
+Main content area (right of sidebar, on the warm off-white page background):
+
+**Row 1 — Summary metric cards** (4 white cards in a row, equal width, arranged like Rocket Money's "Accounts" panel):
+- "Monitored" → 24
+- "Critical" → 3 (value colored red)
+- "Alerts today" → 5 (value colored amber)
+- "Avg risk score" → 31%
+
+Each card: white background, subtle shadow, 12px border-radius. Label on top in small gray text (12px, #9a9a9a), large number below (22px, 500 weight). Consistent padding (16px). This should look like Rocket Money's financial summary cards — clean, airy, numbers prominent.
+
+**Row 2 — Early warning alerts:**
+Section header: "Early warning alerts" (14px, 600 weight, #1a1a1a), optionally with a count badge like "5 new" in a small pill.
+
+A white card containing alert rows. Each row:
+- Colored dot (8px) — red for critical, amber for warning, blue for info
+- Ticker in medium weight (min-width 50px for alignment)
+- Description text in regular weight, #6b6b6b
+- Timestamp on far right in light gray (#9a9a9a, 12px)
+- Bottom border between rows (1px #f0eeea)
+- This should look like Rocket Money's "Recent Transactions" list — clean rows, good alignment, subtle dividers.
+
+Alert data:
+1. Red dot | BMTM | "Going concern language detected in latest 10-K" | 2h ago
+2. Red dot | ACME | "Risk tier changed: Watch → Distressed" | 5h ago
+3. Amber dot | OIBRQ | "Sentiment shift: MD&A uncertainty language +38%" | 1d ago
+4. Amber dot | BMTM | "Current ratio dropped below 1.0x threshold" | 1d ago
+5. Blue dot | ZETA | "Auditor change flagged in latest filing" | 3d ago
+
+**Row 3 — Company ranking table:**
+Section header: "All companies — ranked by risk" with a small "Export PDF" button (outlined style, right-aligned).
+
+Clean white card with a data table inside. Style the table like a clean financial data table:
+- Header row: #fafaf7 background, 12px uppercase labels, #9a9a9a text, bottom border
+- Data rows: white background, 13px text, subtle bottom borders (#f0eeea), hover state (#fafaf7)
+- Columns: Ticker | Company | Risk score | Tier | Δ 90d | Top signal
+
+Table data (ordered by risk, highest first):
+| BMTM | Bit Brother Ltd | 86% | Critical | +12% ↑ (red) | Going concern language |
+| ACME | Acme Holdings | 68% | Distressed | +22% ↑ (red) | Leverage ratio 4.2x |
+| OIBRQ | Oi S.A. | 32% | Watch | +5% ↑ (red) | Sentiment divergence |
+| RHNO | Rhino Innovations | 5% | Safe | -2% ↓ (green) | — |
+| ZETA | Zeta Corp | 8% | Safe | -1% ↓ (green) | Auditor change |
+
+Tier badges use the semantic color system above. "Top signal" column in 12px #9a9a9a. Clicking a row navigates to "/company/TICKER".
+
+**Row 4 — Sector exposure:**
+Section header: "Sector exposure"
+4 rectangular cells in a row — each with a lightly tinted background matching risk level, rounded corners (8px), padding 14px. Inside: sector name in 13px medium weight, "Avg XX%" below in 12px.
+- Technology — Avg 52% (light red tinted background #fef2f2, red text)
+- Telecom — Avg 32% (light amber #fffbeb, amber text)
+- Healthcare — Avg 11% (light green #f0fdf4, green text)
+- Industrial — Avg 8% (light green #f0fdf4, green text)
+
+The overall feel should be: warm, clean, lots of white space, numbers are prominent, everything breathes. Think "premium fintech" not "enterprise software dashboard."
+
+---
+
+## Prompt 2: Company detail page
+
+After the portfolio page looks clean, paste this:
+
+---
+
+Build the second page: **Company Detail**, at route "/company/:ticker". This page is an automated credit memo — it reads like an analyst's report.
+
+**Use the EXACT same design system** from the portfolio page — same fonts, colors, card styles, spacing, warm off-white background. No new visual patterns. Consistency is critical.
+
+Default to BMTM (Bit Brother Limited) for all data.
+
+**Back navigation:**
+Top of page: a subtle breadcrumb or back link — "← Back to portfolio" in blue (#2563eb), 13px. Simple text link.
+
+**Page header:**
+Left: "Bit Brother Limited" (22px, 600 weight, #1a1a1a). Below: "BMTM · Technology · Updated 2025-07-31" (13px, #9a9a9a).
+Right: Risk badge — "86%" in large text (24px, 600 weight, #991b1b) with "Critical" label below (12px, uppercase, #991b1b). Optionally inside a lightly tinted card or pill (#fef2f2 background, 12px border-radius, padding 12px 20px).
+
+**Row 1 — Financial snapshot** (4 white metric cards in a row, identical style to portfolio summary cards):
+- Liquidity → 0.42x (plain text)
+- Leverage → 4.2x (red)
+- Net margin → -34% (red)
+- Cash flow → -$12M (red)
+
+**Row 2 — Executive summary card:**
+White card, 12px radius. Header: "Executive summary" (14px, 600 weight).
+Inside: a box with warm light background (#fafaf7, 8px radius, 16px padding) containing a paragraph:
+
+"High probability of financial distress within 12 months. The model scores BMTM at 86% bankruptcy risk, driven primarily by deteriorating liquidity (current ratio 0.42x, below the 1.0x safety threshold) and elevated leverage. MD&A analysis flags going concern language in the most recent 10-K filing, consistent with the financial model's assessment. Recommend escalation to credit committee."
+
+Style "High probability of financial distress within 12 months." and "going concern language" in 600 weight #1a1a1a. The rest of the paragraph in 400 weight #6b6b6b. Line-height 1.65.
+
+Below the summary box, a signal divergence banner:
+Light red background (#fef2f2), 8px radius, 12px padding. Red dot (8px) on the left, then text:
+"Signal divergence: Financial model (86%) and MD&A sentiment (-0.71) both indicate high risk — signals aligned on distress."
+"Signal divergence:" in 600 weight. Numbers in 600 weight.
+
+**Row 3 — Two cards side by side (50/50 split):**
+
+LEFT CARD — "SHAP risk drivers":
+Header: "SHAP risk drivers" (14px, 600 weight).
+A list of feature contribution bars. Each row (spaced 12px apart):
+- Feature label (12px, #9a9a9a, 140px min-width): current_ratio, debt_to_assets, net_income_ratio, working_capital_ratio, retained_earnings_ratio
+- Horizontal track (full remaining width, 8px tall, #f0eeea background, 4px radius) with a colored fill inside (red #dc2626 for risk-increasing, green #16a34a for risk-reducing)
+- Percentage value on the right (13px, 600 weight, colored to match)
+
+Data:
+- current_ratio: red fill at 72% width, label "+18.2%" in red
+- debt_to_assets: red fill at 58%, "+14.6%" red
+- net_income_ratio: red fill at 45%, "+11.3%" red
+- working_capital_ratio: red fill at 35%, "+8.8%" red
+- retained_earnings_ratio: green fill at 20%, "-5.1%" green
+
+Below: "Baseline: 18% → Final score: 86%" (12px, #9a9a9a)
+
+RIGHT CARD — "Risk trend — 8 quarters":
+Header: "Risk trend — 8 quarters" (14px, 600 weight).
+A bar chart using simple styled divs (no chart library). Container height ~100px. 8 vertical bars side by side with 4px gaps. Each bar:
+- Width: equal (fill available space)
+- Height: proportional to the percentage value
+- Color: amber (#d97706) for values under 40%, red (#dc2626) for values 40%+
+- Border-radius: 4px 4px 0 0 (rounded top only)
+
+Data: Q1'23: 18%, Q2'23: 22%, Q3'23: 26%, Q4'23: 34%, Q1'24: 42%, Q2'24: 55%, Q3'24: 64%, Q4'24: 86%
+
+Quarter labels below each bar in 11px #9a9a9a.
+Note: "Crossed distress threshold (65%) in Q2 '24" (12px, #9a9a9a).
+
+Below the bars, a subsection:
+Label: "Survival analysis" (13px, 600 weight, margin-top 16px)
+Two lines:
+- "Estimated time to distress: 4–8 months" — "4–8 months" in red, 600 weight
+- "Confidence interval: 72–91% probability within 12 months" — "72–91%" in 600 weight
+
+**Row 4 — Action buttons:**
+Three buttons in a row with 8px gaps:
+- "Export PDF report" — primary style (blue #2563eb background, white text, 6px radius, 13px, 500 weight, padding 10px 20px)
+- "Add to watchlist" — outlined (transparent background, 1px #d0cdc7 border, #6b6b6b text)
+- "View raw filing" — outlined (same style)
+
+No hover glow or shadow effects on buttons. Just subtle background shift on hover (primary gets slightly darker blue, outlined gets #fafaf7 fill).
+
+---
+
+## Prompt 3: MD&A analysis panel
+
+After the company detail page is solid, paste this:
+
+---
+
+Add an **MD&A Analysis** section to the BMTM company detail page. It should appear between the two-column SHAP/Trend row and the action buttons. This is one of the most important features — it shows AI analysis of SEC filing language.
+
+**Same design system. No new colors, fonts, or patterns.**
+
+**MD&A Analysis card:**
+White card, same styling as all other cards. Header: "MD&A analysis — 10-K filed 2025-03-15" (14px, 600 weight, #1a1a1a).
+
+Inside the card, a vertical list of flagged items separated by subtle dividers (1px #f0eeea). Each flag row has 14px vertical padding and contains:
+- A small tag/badge on the left (11px text, 500 weight, 2px 8px padding, 4px radius, colored background with matching text)
+- Description text to the right (13px, #6b6b6b, line-height 1.5)
+
+Flag data:
+
+1. **Red badge** labeled "Going concern"
+   Text: "The filing contains: '...raise substantial doubt about our ability to continue as a going concern...'"
+   Apply inline highlights to "substantial doubt" and "going concern" — light red background (#fef2f2), red text (#dc2626), 2px 4px padding, 3px radius. Like a text highlighter effect.
+
+2. **Red badge** labeled "Uncertainty"
+   Text: "Uncertainty language frequency: +62% vs prior year filing. Hedging phrases up 3.1x."
+   Bold/semibold the numbers "+62%" and "3.1x" in #1a1a1a.
+
+3. **Amber badge** labeled "Boilerplate"
+   Text: "Boilerplate similarity score: 34% (down from 78% in prior year — significant new risk language added)."
+   Bold the percentages "34%" and "78%".
+
+4. **Amber badge** labeled "Tone shift"
+   Text: "Sentiment trajectory: 0.12 → -0.31 → -0.71 over last 3 annual filings."
+   Bold "-0.71" in red text.
+
+5. **Blue badge** labeled "Auditor"
+   Text: "Auditor changed from Deloitte to regional firm (flagged — correlated with elevated risk)."
+
+Badge colors:
+- Red badge: #fef2f2 background, #dc2626 text
+- Amber badge: #fffbeb background, #d97706 text
+- Blue badge: #eff6ff background, #2563eb text
+
+Below the flags, add a **Tone timeline** subsection:
+Label: "Tone timeline" (13px, 600 weight, margin-top 16px).
+
+Display 3 data points in a horizontal row with equal spacing:
+- "2023" label (12px, #9a9a9a) with value "0.12" below (14px, 500 weight) and a small colored dot — gray or muted green (#9a9a9a or #16a34a)
+- "2024" label with value "-0.31" and amber dot (#d97706)
+- "2025" label with value "-0.71" and red dot (#dc2626)
+
+Connect the dots with a simple line (2px, #e8e5e0) to show the trajectory. Keep this minimal — it's a sparkline-level visualization, not a full chart. The point is showing directional decline.
+
+---
+
+## Post-generation cleanup checklist
+
+After all 3 screens are built, spend 10-15 minutes on this cleanup pass:
+
+**1. Background warmth check:**
+The page background should be warm off-white, NOT cool gray or blue-gray. If it looks cold/clinical, change the page background to #f5f5f0 or #faf9f6. Cards should be pure #ffffff.
+
+**2. Border radius check:**
+Cards: 12px max. Buttons/badges: 6px. Inputs: 8px. Nothing above 12px anywhere. AI tools love 16-20px which looks bubbly. Reduce any you find.
+
+**3. Shadow check:**
+Cards should have barely-visible shadows: `box-shadow: 0 1px 3px rgba(0,0,0,0.08)` at most. Delete anything with blur above 4px, spread values, or colored shadows. No shadow on buttons, badges, or inputs.
+
+**4. Gradient check:**
+Search CSS for "gradient". Delete all of them. Replace with flat solid colors.
+
+**5. Font weight check:**
+Nothing above 600. Replace any 700/800/900 with 600. Body text should be 400, labels 500, headings 600.
+
+**6. Color temperature check:**
+All grays should be warm (brownish undertone: #6b6b6b, #9a9a9a, #e8e5e0, #f0eeea). Not cool (no #94a3b8, #e2e8f0, #f1f5f9 — these are blue-grays and will look wrong). If Replit generated cool grays, swap them for the warm ones listed in the design system above.
+
+**7. Spacing and breathing room:**
+Compare your layout to the Rocket Money screenshot reference. Rocket Money has generous padding and whitespace everywhere. If your cards feel cramped, increase padding to 20-24px. If list items feel tight, increase gap to 14-16px. The design should feel airy and open, not dense.
+
+**8. Consistency pass:**
+- All metric cards (portfolio page + company detail) should be identical in style
+- All tier badges should look the same everywhere (sidebar, table, company header)
+- All section headers should use the same size/weight/color (14px, 600, #1a1a1a)
+- All card borders, shadows, and radii should be uniform
+- Table and list hover states should match
+
+**9. Remove AI-generated extras:**
+Delete any decorative icons, emoji, or illustrations that the AI added on its own. Delete any animated transitions or hover effects that feel flashy. Delete any colored backgrounds on sections (only cards should be white, page background should be warm off-white). Delete any "powered by AI" or placeholder footer text.
