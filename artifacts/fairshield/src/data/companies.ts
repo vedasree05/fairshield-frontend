@@ -8,6 +8,12 @@ export interface ShapDriver {
   positive: boolean;
 }
 
+export interface SectorPeer {
+  ticker: string;
+  name: string;
+  riskPct: number;
+}
+
 export interface Company {
   ticker: string;
   name: string;
@@ -33,6 +39,7 @@ export interface Company {
   survivalConfidence: string;
   sentimentScore: string;
   mdaFilingDate: string;
+  peers: SectorPeer[];
 }
 
 export const COMPANIES: Record<string, Company> = {
@@ -69,6 +76,11 @@ export const COMPANIES: Record<string, Company> = {
     survivalConfidence: "72–91%",
     sentimentScore: "-0.71",
     mdaFilingDate: "2025-03-15",
+    peers: [
+      { ticker: "NVTK", name: "Nova Technologies", riskPct: 14 },
+      { ticker: "CPHR", name: "Cipher Systems", riskPct: 22 },
+      { ticker: "RHNO", name: "Rhino Innovations", riskPct: 5 },
+    ],
   },
   ACME: {
     ticker: "ACME",
@@ -103,6 +115,11 @@ export const COMPANIES: Record<string, Company> = {
     survivalConfidence: "58–72%",
     sentimentScore: "-0.42",
     mdaFilingDate: "2025-04-02",
+    peers: [
+      { ticker: "LXRY", name: "Luxora Brands", riskPct: 28 },
+      { ticker: "PRMO", name: "Primo Retail", riskPct: 41 },
+      { ticker: "DVNT", name: "Devant Group", riskPct: 15 },
+    ],
   },
   OIBRQ: {
     ticker: "OIBRQ",
@@ -137,6 +154,11 @@ export const COMPANIES: Record<string, Company> = {
     survivalConfidence: "25–38%",
     sentimentScore: "-0.38",
     mdaFilingDate: "2025-05-10",
+    peers: [
+      { ticker: "TLKM", name: "Telkom Global", riskPct: 18 },
+      { ticker: "NXWV", name: "NextWave Comm", riskPct: 25 },
+      { ticker: "SPCT", name: "Spectrum Holdings", riskPct: 9 },
+    ],
   },
   RHNO: {
     ticker: "RHNO",
@@ -171,6 +193,11 @@ export const COMPANIES: Record<string, Company> = {
     survivalConfidence: "N/A",
     sentimentScore: "+0.82",
     mdaFilingDate: "2025-03-28",
+    peers: [
+      { ticker: "NVTK", name: "Nova Technologies", riskPct: 14 },
+      { ticker: "CPHR", name: "Cipher Systems", riskPct: 22 },
+      { ticker: "BMTM", name: "Bit Brother Limited", riskPct: 86 },
+    ],
   },
   ZETA: {
     ticker: "ZETA",
@@ -205,6 +232,11 @@ export const COMPANIES: Record<string, Company> = {
     survivalConfidence: "N/A",
     sentimentScore: "+0.65",
     mdaFilingDate: "2025-04-18",
+    peers: [
+      { ticker: "FRGX", name: "Forge Industrial", riskPct: 19 },
+      { ticker: "MTNL", name: "Mantl Corp", riskPct: 12 },
+      { ticker: "BOLT", name: "Bolt Manufacturing", riskPct: 31 },
+    ],
   },
 };
 

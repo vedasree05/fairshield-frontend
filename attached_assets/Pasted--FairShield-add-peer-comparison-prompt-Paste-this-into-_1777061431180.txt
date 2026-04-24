@@ -1,0 +1,62 @@
+# FairShield — add peer comparison prompt
+
+Paste this into Replit:
+
+---
+
+Add a "Peer comparison" section to the company detail page. It should appear after the SHAP risk drivers / Risk trend row and before the MD&A analysis section.
+
+**Layout:** A single white card (same card styling as everything else — white background, subtle shadow, 12px border-radius). 
+
+**Card header:** "Sector peers — Technology" (replace "Technology" dynamically with the company's actual sector). Style: 14px, 600 weight, #1a1a1a.
+
+**Subtitle below header:** A short contextual line like "How BMTM compares to other companies in the Technology sector" in 13px, #9a9a9a. This helps explain what the chart is showing.
+
+**Bar chart:** A simple vertical bar chart comparing the current company's risk score against 3-4 sector peers. Use styled divs, no chart library.
+
+Chart container: 160px tall. Bars should grow upward from the bottom (use flexbox with align-items: flex-end). Each bar:
+- Width: 48px
+- Border-radius: 4px 4px 0 0
+- Gap between bars: 24px
+- The current company's bar should be visually distinct — use the semantic risk tier color (red for critical, amber for watch, green for safe). Give it a subtle 2px border in a slightly darker shade.
+- Peer company bars should be in a neutral warm gray (#d0cdc7) so they clearly recede behind the featured company.
+- The current company's bar should be labeled with its ticker AND percentage above the bar in 12px, 600 weight, matching the bar color.
+- Peer bars should show their ticker below the bar and percentage above in #9a9a9a.
+
+**Below the chart:** A one-line insight in 13px, #6b6b6b. Generate this dynamically based on the data:
+- If the company's risk is higher than all peers: "BMTM's risk score is significantly above sector average, suggesting company-specific distress rather than industry-wide pressure."
+- If the company's risk is near the sector average: "Risk level is in line with sector peers — monitor for industry-wide trends."
+- If the company's risk is below peers: "Risk score is below sector average — relatively strong position within the sector."
+
+**Peer data by sector** (hardcode these):
+
+Technology sector peers (for BMTM and RHNO):
+- BMTM: 86%
+- RHNO: 5%
+- NVTK (Nova Technologies): 14%
+- CPHR (Cipher Systems): 22%
+
+When viewing BMTM, BMTM's bar is red and prominent, the others are gray.
+When viewing RHNO, RHNO's bar is green and prominent, the others are gray.
+
+Consumer Discretionary peers (for ACME):
+- ACME: 68%
+- LXRY (Luxora Brands): 28%
+- PRMO (Primo Retail): 41%
+- DVNT (Devant Group): 15%
+
+Telecom peers (for OIBRQ):
+- OIBRQ: 32%
+- TLKM (Telkom Global): 18%
+- NXWV (NextWave Comm): 25%
+- SPCT (Spectrum Holdings): 9%
+
+Industrial peers (for ZETA):
+- ZETA: 8%
+- FRGX (Forge Industrial): 19%
+- MTNL (Mantl Corp): 12%
+- BOLT (Bolt Manufacturing): 31%
+
+The bars should be centered horizontally in the card. Keep the whole section clean and minimal — this is a quick visual comparison, not a detailed analysis. The insight line below does the interpretive work.
+
+---

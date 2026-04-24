@@ -3,10 +3,102 @@ import { Link, useParams, useLocation } from "wouter";
 import { TopNav } from "@/components/TopNav";
 import { MetricCard } from "@/components/MetricCard";
 import { RiskBadge } from "@/components/RiskBadge";
-import { COMPANIES, QUARTERS, WATCHLIST_TICKERS } from "@/data/companies";
+import { COMPANIES, QUARTERS, WATCHLIST_TICKERS, type Company } from "@/data/companies";
 
 const CHART_HEIGHT = 120;
 const DISTRESS_THRESHOLD = 65;
+const PEER_CHART_HEIGHT = 160;
+
+function PeerComparisonCard({ company }: { company: Company }) {
+  const allBars = [
+    { ticker: company.ticker, name: company.name, riskPct: company.riskPct, isFeatured: true },
+    ...company.peers.map((p) => ({ ...p, isFeatured: false })),
+  ];
+
+  const peerAvg =
+    company.peers.reduce((sum, p) => sum + p.riskPct, 0) / company.peers.length;
+
+  const insight = (() => {
+    const allPeerRisks = company.peers.map((p) => p.riskPct);
+    const maxPeer = Math.max(...allPeerRisks);
+    if (company.riskPct > maxPeer) {
+      return `${company.ticker}'s risk score is significantly above sector average, suggesting company-specific distress rather than industry-wide pressure.`;
+    } else if (Math.abs(company.riskPct - peerAvg) <= 10) {
+      return "Risk level is in line with sector peers — monitor for industry-wide trends.";
+    } else {
+      return "Risk score is below sector average — relatively strong position within the sector.";
+    }
+  })();
+
+  const featuredColors: Record<string, { bar: string; border: string; label: string }> = {
+    Critical: { bar: "#dc2626", border: "#b91c1c", label: "#dc2626" },
+    Distressed: { bar: "#dc2626", border: "#b91c1c", label: "#dc2626" },
+    Watch: { bar: "#d97706", border: "#b45309", label: "#d97706" },
+    Safe: { bar: "#16a34a", border: "#15803d", label: "#16a34a" },
+  };
+  const fc = featuredColors[company.tier] || featuredColors["Safe"];
+
+  return (
+    <div className="bg-white rounded-[12px] shadow-[0_1px_3px_rgba(0,0,0,0.08)] border border-[#e8e5e0] p-6 mb-6">
+      <h2 className="text-[14px] font-semibold text-[#1a1a1a]">
+        Sector peers — {company.sector}
+      </h2>
+      <p className="text-[13px] text-[#9a9a9a] mt-1 mb-5">
+        How {company.ticker} compares to other companies in the {company.sector} sector
+      </p>
+
+      {/* Bar chart */}
+      <div className="flex justify-center">
+        <div className="flex items-end gap-6" style={{ height: `${PEER_CHART_HEIGHT}px` }}>
+          {allBars.map((bar, i) => {
+            const barHeight = Math.max(Math.round((bar.riskPct / 100) * PEER_CHART_HEIGHT), 3);
+            return (
+              <div key={i} className="flex flex-col items-center" style={{ width: "48px" }}>
+                <span
+                  className="text-[12px] font-semibold mb-1 block"
+                  style={{ color: bar.isFeatured ? fc.label : "#9a9a9a" }}
+                >
+                  {bar.riskPct}%
+                </span>
+                <div
+                  style={{
+                    width: "48px",
+                    height: `${barHeight}px`,
+                    backgroundColor: bar.isFeatured ? fc.bar : "#d0cdc7",
+                    borderRadius: "4px 4px 0 0",
+                    border: bar.isFeatured ? `2px solid ${fc.border}` : "none",
+                    flexShrink: 0,
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Ticker labels */}
+      <div className="flex justify-center mt-2">
+        <div className="flex gap-6">
+          {allBars.map((bar, i) => (
+            <div key={i} className="text-center" style={{ width: "48px" }}>
+              <span
+                className="text-[12px] font-semibold block"
+                style={{ color: bar.isFeatured ? fc.label : "#9a9a9a" }}
+              >
+                {bar.ticker}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Insight */}
+      <div className="mt-5 pt-4 border-t border-[#f0eeea]">
+        <p className="text-[13px] text-[#6b6b6b]">{insight}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function CompanyDetailPage() {
   const params = useParams<{ ticker: string }>();
@@ -327,7 +419,10 @@ export default function CompanyDetailPage() {
               </div>
             </div>
 
-            {/* Row 4 — MD&A Analysis */}
+            {/* Row 4 — Peer comparison */}
+            <PeerComparisonCard company={company} />
+
+            {/* Row 5 — MD&A Analysis */}
             <div className="bg-white rounded-[12px] shadow-[0_1px_3px_rgba(0,0,0,0.08)] border border-[#e8e5e0] mb-6">
               <div className="p-6 border-b border-[#f0eeea]">
                 <h2 className="text-[14px] font-semibold text-[#1a1a1a]">
@@ -461,3 +556,4 @@ export default function CompanyDetailPage() {
     </>
   );
 }
+
