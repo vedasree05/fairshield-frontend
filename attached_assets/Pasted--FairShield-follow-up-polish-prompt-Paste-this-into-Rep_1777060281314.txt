@@ -1,0 +1,106 @@
+# FairShield — follow-up polish prompt
+
+Paste this into Replit as your next prompt:
+
+---
+
+I need several fixes and polish improvements across the app. Do all of these in one pass:
+
+## 1. Fix the risk trend bar chart (CRITICAL — it's broken)
+
+The "Risk trend — 8 quarters" bar chart on the company detail page currently shows all bars at the same height with only color differences. The bars MUST have different heights proportional to their risk percentage values. The chart container should be 120px tall. Each bar's height should be calculated as (riskValue / 100) * 120px. Here are the exact heights:
+
+For BMTM:
+- Q1'23: 18% → height 22px, color #d97706 (amber)
+- Q2'23: 22% → height 26px, color #d97706
+- Q3'23: 26% → height 31px, color #d97706
+- Q4'23: 34% → height 41px, color #d97706
+- Q1'24: 42% → height 50px, color #dc2626 (red)
+- Q2'24: 55% → height 66px, color #dc2626
+- Q3'24: 64% → height 77px, color #dc2626
+- Q4'24: 86% → height 103px, color #dc2626
+
+The bars should be aligned to the bottom of the container (use flexbox with align-items: flex-end, or position absolute with bottom: 0). Each bar should have border-radius 3px 3px 0 0 (rounded top corners only). There should be 6px gaps between bars. The quarter labels (Q1'23, Q2'23, etc.) should appear below each bar in 11px gray text.
+
+Add a dashed horizontal line across the chart at the 65% mark (height 78px from bottom) in red (#dc2626, 1px dashed, 0.4 opacity) labeled "Distress threshold" in tiny text (10px, red, right-aligned).
+
+## 2. Make ticker search and company routing functional
+
+Create a data file or object that stores hardcoded data for all 5 companies. When a user clicks a company in the watchlist sidebar, the table, OR types a ticker in the search bar, it should navigate to /company/TICKER and display that company's specific data.
+
+Here is the data for each company:
+
+**BMTM — Bit Brother Limited — Technology**
+Risk: 86%, Tier: Critical, Liquidity: 0.42x, Leverage: 4.2x, Net margin: -34%, Cash flow: -$12M
+Trend: [18, 22, 26, 34, 42, 55, 64, 86]
+SHAP: current_ratio +18.2%, debt_to_assets +14.6%, net_income_ratio +11.3%, working_capital_ratio +8.8%, retained_earnings_ratio -5.1%
+Summary: "High probability of financial distress within 12 months. The model scores BMTM at 86% bankruptcy risk, driven primarily by deteriorating liquidity (current ratio 0.42x, below the 1.0x safety threshold) and elevated leverage. MD&A analysis flags going concern language in the most recent 10-K filing. Recommend escalation to credit committee."
+Signal: "Financial model (86%) and MD&A sentiment (-0.71) both indicate high risk — signals aligned on distress."
+Divergence status: aligned (both high risk)
+Survival: "4–8 months", Confidence: "72–91%"
+
+**ACME — Acme Holdings — Consumer Discretionary**
+Risk: 68%, Tier: Distressed, Liquidity: 0.91x, Leverage: 3.8x, Net margin: -18%, Cash flow: -$5M
+Trend: [12, 15, 19, 28, 35, 44, 58, 68]
+SHAP: debt_to_assets +16.1%, net_income_ratio +12.4%, working_capital_ratio +9.2%, current_ratio +7.5%, retained_earnings_ratio -3.8%
+Summary: "Elevated risk of financial distress. ACME shows deteriorating leverage at 3.8x and negative margins. The MD&A filing contains increased uncertainty language but no going concern opinion yet. Liquidity is near the safety threshold at 0.91x. Monitor closely for further deterioration."
+Signal: "Financial model (68%) and MD&A sentiment (-0.42) both negative — signals aligned."
+Divergence status: aligned
+Survival: "8–14 months", Confidence: "58–72%"
+
+**OIBRQ — Oi S.A. — Telecom**
+Risk: 32%, Tier: Watch, Liquidity: 1.8x, Leverage: 2.1x, Net margin: -5%, Cash flow: +$2M
+Trend: [8, 10, 12, 15, 18, 22, 28, 32]
+SHAP: net_income_ratio +8.3%, debt_to_assets +5.1%, working_capital_ratio -3.2%, current_ratio -4.7%, retained_earnings_ratio -2.9%
+Summary: "Moderate risk. OIBRQ shows mixed signals — leverage is manageable at 2.1x and liquidity is adequate, but profitability remains negative. MD&A sentiment has shifted notably negative, creating a divergence with the moderate financial score. Worth monitoring."
+Signal: "Financial model (32%) indicates moderate risk, but MD&A sentiment (-0.38) is more negative than expected — signals diverging."
+Divergence status: diverging (mismatch)
+Survival: "18+ months", Confidence: "25–38%"
+
+**RHNO — Rhino Innovations — Technology**
+Risk: 5%, Tier: Safe, Liquidity: 3.95x, Leverage: 0.0x, Net margin: -9%, Cash flow: +$0M
+Trend: [3, 4, 3, 5, 4, 6, 5, 5]
+SHAP: retained_earnings_ratio -9.1%, working_capital_ratio -8.2%, equity_to_liabilities -7.0%, current_ratio +5.6%, debt_to_assets -4.3%
+Summary: "Low risk. RHNO maintains zero long-term debt and strong liquidity at 3.95x. Despite negative net margin, the balance sheet is healthy with positive equity. No red flags detected in MD&A language."
+Signal: "Financial model (5%) and MD&A sentiment (+0.82) both positive — signals aligned on low risk."
+Divergence status: aligned (both low risk)
+Survival: "Not applicable — low risk", Confidence: "N/A"
+
+**ZETA — Zeta Corp — Industrial**
+Risk: 8%, Tier: Safe, Liquidity: 2.4x, Leverage: 0.3x, Net margin: 6%, Cash flow: +$8M
+Trend: [10, 9, 11, 8, 9, 7, 8, 8]
+SHAP: retained_earnings_ratio -7.8%, current_ratio -6.5%, working_capital_ratio -5.3%, debt_to_assets +2.1%, net_income_ratio -1.9%
+Summary: "Low risk. ZETA has strong fundamentals — positive margins, healthy liquidity, and minimal leverage. Auditor change flagged as a procedural note but does not indicate elevated risk."
+Signal: "Financial model (8%) and MD&A sentiment (+0.65) both positive — signals aligned."
+Divergence status: aligned (both low risk)
+Survival: "Not applicable — low risk", Confidence: "N/A"
+
+The search bar should filter the watchlist as the user types (match on ticker or company name, case insensitive). Pressing enter or clicking the "Analyze Risk" button (if you have one) should navigate to that company's detail page.
+
+For companies with divergence status "diverging" (like OIBRQ), change the signal divergence banner color to amber/warning (#fffbeb background, #d97706 text) instead of red. For "aligned" on low risk (RHNO, ZETA), use green (#f0fdf4 background, #16a34a text). Keep red for "aligned on distress" (BMTM, ACME).
+
+The risk trend bar chart on each company's detail page should use that company's specific trend data, with the same height calculation (value / 100 * 120px) and color logic (amber below 40%, red at 40%+).
+
+## 3. Visual polish — fix these specific items
+
+**Metric cards:** Add a thin left border accent to each metric card to give them more definition. Use 3px solid left border — gray (#d0cdc7) for neutral values, red (#dc2626) for negative values (leverage, net margin, cash flow when negative), green (#16a34a) for positive values.
+
+**Table row hover:** When hovering a row in the company ranking table, show a subtle left blue border (3px solid #2563eb) on the row and change the cursor to pointer. This signals clickability.
+
+**Alert severity ordering:** In the early warning alerts, make sure the most severe (red dot) alerts always appear at the top, then amber, then blue. They're already in this order but enforce it if the data structure changes.
+
+**Watchlist active state:** When viewing a company detail page, the corresponding company in the sidebar watchlist should have a highlighted/active state — slightly tinted background (#f0f0eb) and a left blue border (3px solid #2563eb).
+
+**SHAP bars background track:** Make sure the gray background tracks behind the SHAP bars are visible. They should be light warm gray (#f0eeea) with 4px border-radius. The colored fill bars should sit on top of these tracks. Currently they may be missing the background track which makes the bars look floating.
+
+**Company header on detail page:** Add a subtle bottom border (1px solid #e8e5e0) below the company name / risk badge header area to separate it from the content below. Add 20px bottom padding and 20px bottom margin to the header.
+
+**Section spacing:** Add 24px of vertical margin between each major section (metric cards, executive summary, SHAP/trend row, MD&A, buttons). If sections feel cramped, increase to 28px.
+
+**Tone timeline improvement:** In the MD&A section, the tone timeline should show 3 data points connected by a line. Make each point a circle (10px diameter) with colors: gray (#9a9a9a) for 2023 (0.12), amber (#d97706) for 2024 (-0.31), red (#dc2626) for 2025 (-0.71). The connecting line should be 2px solid #e8e5e0. Below each dot, show the year label (11px), and above or inside each dot, show the value (12px, matching color). Space the 3 points evenly across the card width.
+
+**Page title:** Set the browser tab title to "FairShield — Portfolio" on the home page and "FairShield — {Company Name}" on the detail page.
+
+**"Critical" and "Distressed" metric values:** On the portfolio page metric cards, the "Critical" count (3) should be in red (#dc2626) and the "Alerts today" count (5) should be in amber (#d97706). Make sure these colors are actually showing — check that the CSS isn't being overridden.
+
+---

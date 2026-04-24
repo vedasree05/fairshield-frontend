@@ -1,7 +1,11 @@
 import React from "react";
 import { Link } from "wouter";
 
-export function TopNav() {
+interface TopNavProps {
+  activeTicker?: string;
+}
+
+export function TopNav({ activeTicker: _activeTicker }: TopNavProps = {}) {
   return (
     <nav className="bg-white border-b border-[#e8e5e0] h-[60px] px-6 flex items-center justify-between shrink-0">
       <div className="text-[16px] font-semibold text-[#1a1a1a]">FairShield</div>
