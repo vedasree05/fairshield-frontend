@@ -1,0 +1,159 @@
+# FairShield — restructure into feature pages
+
+Paste this into Replit:
+
+---
+
+Restructure the FairShield app so that each major feature has its own dedicated page, similar to how Apple's website gives each product (Mac, iPhone, iPad) its own page. The current layout crams too much into 2 screens — we want each feature to have room to breathe and be explained properly.
+
+**Keep the exact same design system** — warm off-white background, white cards, same typography, same colors. Nothing visual changes. We're just reorganizing what lives where.
+
+## Updated navigation
+
+Replace the current top nav links with these page links. The nav bar should look the same (white background, subtle bottom border, "FairShield" on the left) but with these links on the right:
+
+**Dashboard** | **Risk Analysis** | **MD&A** | **Alerts** | **Peers** | **Upload Report**
+
+The active page link should have blue text (#2563eb) with a subtle underline. Inactive links in #6b6b6b. On hover, links shift to #1a1a1a.
+
+Keep the left sidebar (search + watchlist) visible on ALL pages so users can always navigate between companies. The sidebar should show the same watchlist with the currently selected company highlighted.
+
+## Page 1: Dashboard (route: "/")
+
+This is the portfolio overview — the analyst's home base. Keep the greeting ("Good morning") and these sections:
+
+- Summary metric cards (Monitored: 24, Critical: 3, Alerts today: 5, Avg risk: 31%)
+- Company ranking table (all 5 companies ranked by risk, clickable rows)
+- Sector exposure heatmap (4 sector tiles)
+
+Remove the early warning alerts from this page — they now live on their own Alerts page.
+
+When a user clicks a company row in the table OR a company in the sidebar watchlist, navigate to the **Risk Analysis** page for that company (e.g. "/risk/BMTM").
+
+## Page 2: Risk analysis (route: "/risk/:ticker")
+
+This is the core company risk breakdown. It shows:
+
+**Header:** Company name, ticker, sector, update date, and large risk tier badge (same as current company detail header).
+
+**Financial snapshot cards:** Liquidity, Leverage, Net margin, Cash flow (4 cards in a row, same as current).
+
+**Executive summary card:** The auto-generated paragraph with signal divergence banner (same as current).
+
+**Two-column layout:**
+- Left: SHAP risk drivers (horizontal bars showing feature contributions)
+- Right: Risk trend — 8 quarters (bar chart with distress threshold line) + Survival analysis (time to distress estimate, confidence interval)
+
+**Action buttons:** Export PDF report, Add to watchlist, View raw filing.
+
+This page does NOT include MD&A analysis, peer comparison, or alerts. Those each have their own pages now.
+
+## Page 3: MD&A analysis (route: "/mda/:ticker")
+
+Dedicated page for the MD&A / NLP filing analysis. This feature deserves its own space because it's one of FairShield's key differentiators.
+
+**Header:** Same company header as the Risk Analysis page (name, ticker, risk badge) so the user always knows which company they're viewing.
+
+**Filing info:** "10-K filed 2025-03-15" with the filing type and date prominent.
+
+**Red flag detection card:** The list of flagged items — Going concern, Uncertainty, Boilerplate, Tone shift, Auditor. Each with colored badge and description text (same data and styling as current).
+
+**Tone timeline card:** The 3-point sentiment trajectory (2023: 0.12, 2024: -0.31, 2025: -0.71) with connected dots. Give this more vertical space now that it has room — make the chart 80px tall instead of cramped.
+
+**New section — Key excerpts card:**
+Since this page has more room, add a card showing highlighted excerpts from the filing. This is static/hardcoded text styled to look like quoted passages:
+
+Card header: "Highlighted filing language"
+
+Show 2-3 short excerpts in blockquote style (left border 3px solid #dc2626, light gray background #fafaf7, 14px italic text, 16px padding):
+
+Excerpt 1: "The Company has incurred significant losses and has a working capital deficiency that raise substantial doubt about its ability to continue as a going concern."
+
+Excerpt 2: "There can be no assurance that the Company will be able to obtain additional financing on terms acceptable to the Company, or at all."
+
+Below each excerpt, show: "Source: 10-K, Item 7 — MD&A, Page 34" in 11px #9a9a9a.
+
+This makes the MD&A page feel like the AI actually read the filing and pulled out the important parts.
+
+## Page 4: Early warning alerts (route: "/alerts")
+
+Dedicated page for the alerting system.
+
+**Header area (no card):**
+- Title: "Early warning alerts" (22px, 600 weight)
+- Subtitle: "Monitoring 24 companies. 5 new alerts in the last 7 days." (14px, #9a9a9a)
+
+**Filter tabs** (horizontal row of small pill buttons):
+- "All" (active — blue background), "Critical", "Warning", "Info"
+- Clicking a filter shows only alerts of that severity. Default to "All".
+
+**Alert list card:**
+Same alert rows as before (dot, ticker, description, timestamp) but with MORE alerts since the page has room. Add these additional alerts below the original 5:
+
+6. Blue dot | ACME | "Quarterly filing uploaded — analysis complete" | 5d ago
+7. Amber dot | OIBRQ | "Net margin turned negative for first time in 4 quarters" | 6d ago
+8. Blue dot | RHNO | "New 10-K filing available — analysis pending" | 1w ago
+9. Amber dot | ACME | "Debt-to-assets ratio exceeded 0.6x threshold" | 1w ago
+10. Red dot | BMTM | "Risk score increased 12 points in 90 days" | 2w ago
+
+Each alert row should be clickable — clicking navigates to the Risk Analysis page for that company.
+
+**Alert preferences card** (below the alert list):
+A simple card with header "Alert triggers" showing what thresholds are being monitored. Display as a clean list:
+- "Risk tier change (any direction)" — with a green toggle indicator
+- "Risk score moves ±10 points in 90 days" — green toggle
+- "Going concern language detected" — green toggle
+- "Sentiment shift exceeds ±30%" — green toggle
+- "Ratio threshold crossed (custom)" — green toggle
+
+These toggles don't need to be functional — they just show the user what the alert system monitors. Style the toggles as small green dots or checkmarks, not actual toggle switches.
+
+## Page 5: Peer benchmarking (route: "/peers/:ticker")
+
+Dedicated page for comparing the company against sector peers.
+
+**Header:** Same company header with name, ticker, risk badge.
+
+**Sector peer comparison card:**
+The bar chart comparing the current company to 3 sector peers (same as the peer comparison section built earlier, but with more room to breathe). Make the chart taller (200px) and bars wider (56px) since it's the star of this page.
+
+**New section — Sector risk distribution card:**
+A simple visual showing where the current company falls in its sector's risk distribution. Display as a horizontal track (full width, 12px tall, gradient from green on the left to red on the right) with a marker/dot showing where the current company sits.
+
+Label the left end "0% — Low risk" and right end "100% — High risk" in 11px #9a9a9a.
+The company marker should be a small triangle or diamond pointing down at the track, labeled with the ticker and score.
+
+Below the track: "Sector average: 32%" with a subtle gray marker on the track.
+
+**New section — Is it company-specific or industry-wide? card:**
+A card answering the key question analysts care about.
+
+Header: "Distress signal analysis"
+
+For BMTM (high risk, sector average is moderate): Display a text block:
+"BMTM's risk score (86%) is 54 points above the Technology sector average (32%). This suggests company-specific distress rather than broader industry pressure. The three other Technology companies in the database range from 5% to 22%, well below the distress threshold."
+
+For RHNO (low risk): 
+"RHNO's risk score (5%) is 27 points below the Technology sector average (32%). The company is in a relatively strong position compared to sector peers."
+
+Style as a text paragraph in a light background box (#fafaf7), 13px, #6b6b6b.
+
+## Page 6: Upload report (route: "/upload")
+
+Keep the Upload Report page exactly as it was already built — the file drop zone, required columns card, and simulated analysis flow. No changes needed.
+
+## Cross-page navigation
+
+When viewing any company-specific page (Risk Analysis, MD&A, Peers), the nav should highlight that page link AND the sidebar should highlight the current company. 
+
+Add subtle "breadcrumb" context at the top of each company-specific page:
+- On Risk Analysis: "Dashboard / BMTM / Risk analysis"
+- On MD&A: "Dashboard / BMTM / MD&A analysis"  
+- On Peers: "Dashboard / BMTM / Peer comparison"
+Style: 12px, #9a9a9a, with "Dashboard" as a clickable blue link.
+
+On company-specific pages, add small "quick nav" text links below the company header to jump between that company's pages:
+"Risk analysis · MD&A · Peers"
+The current page should be bold/dark, others in blue as clickable links. This lets users quickly flip between views for the same company without going back to the dashboard.
+
+---

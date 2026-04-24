@@ -1,32 +1,29 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
 
-interface TopNavProps {
-  activeTicker?: string;
-}
-
-export function TopNav({ activeTicker: _activeTicker }: TopNavProps = {}) {
+export function TopNav() {
   const [location] = useLocation();
 
-  const linkStyle = (path: string) => ({
-    color: location === path || (path !== "/" && location.startsWith(path)) ? "#2563eb" : "#6b6b6b",
-    textDecoration: location === path || (path !== "/" && location.startsWith(path)) ? "underline" : "none",
-    textUnderlineOffset: "4px",
-  });
+  const isActive = (path: string) =>
+    path === "/" ? location === "/" : location.startsWith(path);
+
+  const linkCls = (path: string) =>
+    isActive(path)
+      ? "text-[13px] text-[#2563eb] underline underline-offset-4 font-medium"
+      : "text-[13px] text-[#6b6b6b] hover:text-[#1a1a1a] transition-colors";
 
   return (
     <nav className="bg-white border-b border-[#e8e5e0] h-[60px] px-6 flex items-center justify-between shrink-0">
-      <div className="text-[16px] font-semibold text-[#1a1a1a]">FairShield</div>
+      <Link href="/" className="text-[16px] font-semibold text-[#1a1a1a] no-underline">
+        FairShield
+      </Link>
       <div className="flex items-center gap-6">
-        <Link href="/" className="text-[13px] hover:text-[#2563eb] transition-colors" style={linkStyle("/")}>
-          Portfolio
-        </Link>
-        <Link href="/upload" className="text-[13px] hover:text-[#2563eb] transition-colors" style={linkStyle("/upload")}>
-          Upload Report
-        </Link>
-        <span className="text-[13px] text-[#6b6b6b] cursor-pointer hover:text-[#1a1a1a]">
-          Export
-        </span>
+        <Link href="/" className={linkCls("/")}>Dashboard</Link>
+        <Link href="/risk/BMTM" className={linkCls("/risk")}>Risk Analysis</Link>
+        <Link href="/mda/BMTM" className={linkCls("/mda")}>MD&amp;A</Link>
+        <Link href="/alerts" className={linkCls("/alerts")}>Alerts</Link>
+        <Link href="/peers/BMTM" className={linkCls("/peers")}>Peers</Link>
+        <Link href="/upload" className={linkCls("/upload")}>Upload Report</Link>
       </div>
     </nav>
   );

@@ -4,7 +4,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import PortfolioPage from "@/pages/PortfolioPage";
-import CompanyDetailPage from "@/pages/CompanyDetailPage";
+import RiskAnalysisPage from "@/pages/RiskAnalysisPage";
+import MdaPage from "@/pages/MdaPage";
+import AlertsPage from "@/pages/AlertsPage";
+import PeersPage from "@/pages/PeersPage";
 import UploadPage from "@/pages/UploadPage";
 
 const queryClient = new QueryClient();
@@ -13,7 +16,10 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={PortfolioPage} />
-      <Route path="/company/:ticker" component={CompanyDetailPage} />
+      <Route path="/risk/:ticker" component={RiskAnalysisPage} />
+      <Route path="/mda/:ticker" component={MdaPage} />
+      <Route path="/alerts" component={AlertsPage} />
+      <Route path="/peers/:ticker" component={PeersPage} />
       <Route path="/upload" component={UploadPage} />
       <Route component={NotFound} />
     </Switch>
