@@ -298,7 +298,7 @@ export default function CompanyDetailPage() {
               </div>
             </div>
 
-            {/* Row 3 — SHAP + Risk Trend */}
+            {/* Row 3 — SHAP + Risk Trend + Peer Comparison */}
             <div className="flex gap-4 mb-6">
               {/* SHAP card */}
               <div className="flex-1 bg-white p-6 rounded-[12px] shadow-[0_1px_3px_rgba(0,0,0,0.08)] border border-[#e8e5e0]">
@@ -417,10 +417,10 @@ export default function CompanyDetailPage() {
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Row 4 — Peer comparison */}
-            <PeerComparisonCard company={company} />
+              {/* Peer comparison card */}
+              <PeerComparisonCard company={company} />
+            </div>
 
             {/* Row 5 — MD&A Analysis */}
             <div className="bg-white rounded-[12px] shadow-[0_1px_3px_rgba(0,0,0,0.08)] border border-[#e8e5e0] mb-6">
