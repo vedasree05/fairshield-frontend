@@ -1,6 +1,6 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { Link, useParams, useLocation } from "wouter";
-import html2pdf from "html2pdf.js";
+import { jsPDF } from "jspdf";
 import { TopNav } from "@/components/TopNav";
 import { MetricCard } from "@/components/MetricCard";
 import { RiskBadge } from "@/components/RiskBadge";
@@ -106,23 +106,203 @@ export default function CompanyDetailPage() {
   const [, navigate] = useLocation();
   const ticker = params.ticker?.toUpperCase() || "BMTM";
   const company = COMPANIES[ticker];
-  const contentRef = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState(false);
 
-  async function handleExportPDF() {
-    if (!contentRef.current || exporting) return;
+  function handleExportPDF() {
+    if (exporting) return;
     setExporting(true);
+
     try {
-      await html2pdf()
-        .set({
-          margin: 20,
-          filename: `FairShield_${ticker}_Report.pdf`,
-          image: { type: "jpeg", quality: 2 },
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: "mm", format: "letter", orientation: "portrait" },
-        })
-        .from(contentRef.current)
-        .save();
+      const doc = new jsPDF({ unit: "mm", format: "letter", orientation: "portrait" });
+      const marginL = 25;
+      const marginR = 25;
+      const marginTop = 20;
+      const marginBottom = 20;
+      const pageW = 215.9;
+      const pageH = 279.4;
+      const contentW = pageW - marginL - marginR;
+      let y = marginTop;
+
+      const tierColor: Record<string, [number, number, number]> = {
+        Critical:   [204,   0,   0],
+        Distressed: [204,   0,   0],
+        Watch:      [180, 100,   0],
+        Safe:       [ 34, 139,  34],
+      };
+      const riskRgb = tierColor[company.tier] || [0, 0, 0];
+
+      function checkPage(needed = 10) {
+        if (y + needed > pageH - marginBottom) {
+          doc.addPage();
+          y = marginTop;
+        }
+      }
+
+      function line(text: string, size: number, style: "bold" | "normal", rgb: [number,number,number] = [0,0,0], indent = 0) {
+        checkPage(size * 0.35 + 3);
+        doc.setFont("helvetica", style);
+        doc.setFontSize(size);
+        doc.setTextColor(...rgb);
+        doc.text(text, marginL + indent, y);
+        y += size * 0.35 + 2;
+      }
+
+      function para(text: string, size: number, rgb: [number,number,number] = [0,0,0]) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(size);
+        doc.setTextColor(...rgb);
+        const lines = doc.splitTextToSize(text, contentW);
+        for (const l of lines) {
+          checkPage(size * 0.35 + 2);
+          doc.text(l, marginL, y);
+          y += size * 0.35 + 1.5;
+        }
+        y += 1;
+      }
+
+      function rule() {
+        checkPage(4);
+        doc.setDrawColor(180, 180, 180);
+        doc.setLineWidth(0.3);
+        doc.line(marginL, y, pageW - marginR, y);
+        y += 4;
+      }
+
+      function sectionHeader(n: string) {
+        y += 3;
+        checkPage(8);
+        line(n, 12, "bold", [0, 0, 0]);
+        y += 1;
+      }
+
+      // ── HEADER ──────────────────────────────────────────────────────────
+      line("FairShield — Risk Assessment Report", 18, "bold", [0, 0, 0]);
+      rule();
+      line(`${company.name} (${company.ticker})`, 14, "bold", [0, 0, 0]);
+      y += 1;
+      line(`Sector: ${company.sector}  |  Report date: April 24, 2026  |  Data updated: ${company.updatedDate}`, 10, "normal", [100, 100, 100]);
+      y += 1;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.setTextColor(...riskRgb);
+      doc.text(`Risk score: ${company.riskPct}% — ${company.tier.toUpperCase()}`, marginL, y);
+      y += 7;
+      rule();
+
+      // ── SECTION 1 — Financial snapshot ──────────────────────────────────
+      sectionHeader("1.  Financial snapshot");
+
+      const metrics: Array<[string, string, boolean]> = [
+        ["Liquidity:", company.liquidity, company.liquidityNegative],
+        ["Leverage:", company.leverage, company.leverageNegative],
+        ["Net margin:", company.netMargin, company.netMarginNegative],
+        ["Cash flow:", company.cashFlow, company.cashFlowNegative],
+      ];
+      for (const [label, val, neg] of metrics) {
+        checkPage(7);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.text(label, marginL, y);
+        doc.setTextColor(...(neg ? [204, 0, 0] : [0, 0, 0]) as [number,number,number]);
+        doc.text(val, marginL + 50, y);
+        y += 6;
+      }
+
+      // ── SECTION 2 — Executive summary ───────────────────────────────────
+      sectionHeader("2.  Executive summary");
+      para(`${company.summaryLead}${company.summaryBody}`, 11);
+      y += 1;
+      para(`Signal status: ${company.signalText}`, 10, [100, 100, 100]);
+
+      // ── SECTION 3 — Risk drivers ─────────────────────────────────────────
+      sectionHeader("3.  Key risk drivers");
+      company.shapDrivers.forEach((d, i) => {
+        const direction = d.positive ? "reduces risk" : "increases risk";
+        const rgb: [number,number,number] = d.positive ? [34, 139, 34] : [204, 0, 0];
+        checkPage(7);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`${i + 1}.  ${d.label}`, marginL, y);
+        doc.setTextColor(...rgb);
+        doc.text(`${d.value}  (${direction})`, marginL + 75, y);
+        y += 6;
+      });
+      y += 1;
+      para(`Baseline: ${company.trendValues[0]}% → Final score: ${company.riskPct}%`, 10, [100, 100, 100]);
+
+      // ── SECTION 4 — Risk trend ───────────────────────────────────────────
+      sectionHeader("4.  Risk trend — 8 quarters");
+      const tv = company.trendValues;
+      const row1 = `${QUARTERS[0]}: ${tv[0]}%   ${QUARTERS[1]}: ${tv[1]}%   ${QUARTERS[2]}: ${tv[2]}%   ${QUARTERS[3]}: ${tv[3]}%`;
+      const row2 = `${QUARTERS[4]}: ${tv[4]}%   ${QUARTERS[5]}: ${tv[5]}%   ${QUARTERS[6]}: ${tv[6]}%   ${QUARTERS[7]}: ${tv[7]}%`;
+      line(row1, 11, "normal", [0, 0, 0]);
+      line(row2, 11, "normal", [0, 0, 0]);
+      y += 1;
+      para(`Crossed distress threshold (65%) in Q2 '24`, 10, [100, 100, 100]);
+      para(`Estimated time to distress: ${company.survivalTime} (confidence: ${company.survivalConfidence} probability within 12 months)`, 10, [100, 100, 100]);
+
+      // ── SECTION 5 — MD&A ─────────────────────────────────────────────────
+      sectionHeader(`5.  MD&A filing analysis — 10-K filed ${company.mdaFilingDate}`);
+      const mdaLines = [
+        "• GOING CONCERN: Filing contains 'substantial doubt' and 'going concern' language",
+        "• UNCERTAINTY: Uncertainty language frequency +62% vs prior year. Hedging phrases up 3.1x",
+        "• BOILERPLATE: Similarity score dropped from 78% to 34% — significant new risk language",
+        `• TONE SHIFT: Sentiment trajectory: 0.12 → -0.31 → ${company.sentimentScore} over last 3 filings`,
+        "• AUDITOR: Changed from Deloitte to regional firm",
+      ];
+      for (const l of mdaLines) {
+        para(l, 11);
+      }
+      y += 1;
+      para(`Tone trajectory: 2023 (0.12) → 2024 (-0.31) → 2025 (${company.sentimentScore})`, 10, [100, 100, 100]);
+
+      // ── SECTION 6 — Peer comparison ──────────────────────────────────────
+      sectionHeader(`6.  Sector peer comparison — ${company.sector}`);
+      const allPeers = [
+        { ticker: company.ticker, riskPct: company.riskPct, isSelf: true },
+        ...company.peers.map((p) => ({ ...p, isSelf: false })),
+      ].sort((a, b) => b.riskPct - a.riskPct);
+
+      for (const p of allPeers) {
+        checkPage(7);
+        doc.setFont("helvetica", p.isSelf ? "bold" : "normal");
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        const suffix = p.isSelf ? "  (this company)" : "";
+        doc.text(`${p.ticker}:`, marginL, y);
+        doc.text(`${p.riskPct}%${suffix}`, marginL + 30, y);
+        y += 6;
+      }
+      y += 1;
+      const peerAvg = company.peers.reduce((s, p) => s + p.riskPct, 0) / company.peers.length;
+      const maxPeer = Math.max(...company.peers.map((p) => p.riskPct));
+      const insight =
+        company.riskPct > maxPeer
+          ? `${company.ticker}'s risk score is significantly above sector average, suggesting company-specific distress rather than industry-wide pressure.`
+          : Math.abs(company.riskPct - peerAvg) <= 10
+          ? "Risk level is in line with sector peers — monitor for industry-wide trends."
+          : "Risk score is below sector average — relatively strong position within the sector.";
+      para(insight, 10, [100, 100, 100]);
+
+      // ── FOOTER ───────────────────────────────────────────────────────────
+      const totalPages = doc.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(150, 150, 150);
+        doc.text(
+          "Generated by FairShield  |  Confidential — for internal use only",
+          pageW / 2,
+          pageH - 10,
+          { align: "center" }
+        );
+      }
+
+      doc.save(`FairShield_${ticker}_Report.pdf`);
     } finally {
       setExporting(false);
     }
@@ -242,9 +422,6 @@ export default function CompanyDetailPage() {
                 ← Back to portfolio
               </Link>
             </div>
-
-            {/* PDF-captured content */}
-            <div ref={contentRef}>
 
             {/* Company header */}
             <div
@@ -563,8 +740,6 @@ export default function CompanyDetailPage() {
 
             {/* Row 5 — Peer comparison */}
             <PeerComparisonCard company={company} />
-
-            </div>{/* end PDF-captured content */}
 
             {/* Action buttons */}
             <div className="flex items-center gap-2 mb-8">
